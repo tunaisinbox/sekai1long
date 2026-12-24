@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>世界一長い。</title>
+<style>
+:root{color-scheme:light;--bg:#f6f8fc;--paper:#fff;--ink:#172033;--muted:#748096;--line:#e4e9f1;--blue:#3978f6;--pale:#edf3ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(820px,calc(100% - 30px));margin:44px auto 70px}
+h1{font-size:clamp(30px,6vw,42px);letter-spacing:-.06em;margin:0 0 26px;font-weight:850}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,28px);box-shadow:0 8px 30px #1d35570a}
+label{display:block;font-weight:700;font-size:14px;margin:0 0 9px}
+input{width:100%;padding:15px;border:1px solid var(--line);border-radius:12px;font:inherit;outline:none}
+input:focus{border-color:#8eb0ff;box-shadow:0 0 0 3px #3978f61a}
+button{font:inherit;cursor:pointer}
+.primary{border:0;border-radius:12px;background:var(--blue);color:white;font-weight:750;padding:14px 22px}
+.primary:disabled{opacity:.6;cursor:wait}
+.generate{width:100%;margin-top:13px}
+.hint{color:var(--muted);font-size:12px;line-height:1.6;margin:9px 0 0}
+.result{margin-top:22px}
+.result h2{font-size:18px;margin:0 0 10px}
+.output{width:100%;min-height:95px;resize:vertical;border:1px solid var(--line);border-radius:11px;padding:12px;font:12px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;word-break:break-all;background:#fbfcfe}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.secondary{border:1px solid var(--line);background:white;border-radius:10px;padding:10px 14px;font-weight:650;color:var(--ink)}
+.qr-wrap{display:flex;justify-content:center;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;overflow:auto;min-height:320px}
+.qr-wrap canvas{display:block;width:min(800px,100%)!important;height:auto!important;max-width:100%;image-rendering:pixelated}
+.meta{color:var(--muted);font-size:12px;margin:9px 0 0}
+.ad{display:flex;justify-content:center;align-items:center;overflow:hidden;margin:20px auto;min-height:50px}
+.ad-wide{min-height:90px}
+.ad-inner{width:100%;display:flex;justify-content:center;align-items:center}
+.ad-inner script{max-width:100%}
+.hidden{display:none!important}
+#redirectView{min-height:60vh;display:flex;align-items:center;justify-content:center;text-align:center}
+.redirect-card{width:min(600px,100%)}
+.redirect-card h2{font-size:24px;margin:0 0 8px}
+.count{font-size:38px;font-weight:850;color:var(--blue);font-variant-numeric:tabular-nums;margin:14px}
+.destination{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.notice{font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px}
+footer{margin:26px 0 0;text-align:center;color:var(--muted);font-size:12px;letter-spacing:.02em}\n@media(max-width:600px){main{margin-top:28px}.ad-wide{display:none}.card{border-radius:15px}.primary{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>世界一長い。</h1>
+
+  <section id="generator" class="card">
+    <label for="destination">転送先URL</label>
+    <input id="destination" type="url" placeholder="https://example.com/" autocomplete="url" spellcheck="false">
+    <button id="generate" class="primary generate">生成する</button>
+    <p class="hint">入力したURLへ転送する長いURLとQRコードを生成します。</p>
+
+    <div id="result" class="result hidden">
+      <div class="ad ad-wide"><div class="ad-inner">
+        <!-- admax -->
+        <script src="https://adm.shinobi.jp/s/ae0012e7a31fb3eafdfa5acd394748ba"></script>
+        <!-- admax -->
+      </div></div>
+      <h2>生成されたURL</h2>
+      <textarea id="longUrl" class="output" readonly></textarea>
+      <div class="actions">
+        <button id="copyLink" class="secondary">URLをコピー</button>
+      </div>
+      <h2 style="margin-top:24px">QRコード</h2>
+      <div id="qr" class="qr-wrap"></div>
+      <p id="qrInfo" class="meta"></p>
+      <div class="actions">
+        <button id="saveQr" class="secondary">QRコードをPNG保存</button>
+      </div>
+      <div class="ad"><div class="ad-inner">
+        <!-- admax -->
+        <script src="https://adm.shinobi.jp/s/a08a9955e2182034633b590bc325342d"></script>
+        <!-- admax -->
+      </div></div>
+    </div>
+  </section>
+
+  <section id="redirectView" class="hidden">
+    <div class="card redirect-card">
+      <h2>転送しています</h2>
+      <div class="count" id="countdown">3</div>
+      <p class="destination" id="destinationPreview"></p>
+      <div class="ad ad-wide"><div class="ad-inner">
+        <!-- admax -->
+        <script src="https://adm.shinobi.jp/s/ae0012e7a31fb3eafdfa5acd394748ba"></script>
+        <!-- admax -->
+      </div></div>
+      <div class="ad"><div class="ad-inner">
+        <!-- admax -->
+        <script src="https://adm.shinobi.jp/s/a08a9955e2182034633b590bc325342d"></script>
+        <!-- admax -->
+      </div></div>
+      <button id="goNow" class="primary">今すぐ転送</button>
+      <p class="notice">転送先を確認してください。心当たりのないURLは開かないでください。</p>
+    </div>
+  </section>
+  <footer>© <span id="copyrightYear">2026</span> 世界一長い。</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(()=>{
+  const $=id=>document.getElementById(id);\n  $('copyrightYear').textContent=new Date().getFullYear();
+  const PARAM='destination';
+  const PAD='x';
+  let finalDestination='';
+  let timer=null;
+
+  function validHttpUrl(raw){
+    try{
+      const u=new URL(raw);
+      return (u.protocol==='http:'||u.protocol==='https:') ? u.href : null;
+    }catch{return null;}
+  }
+  function randomToken(length){
+    const alphabet='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const bytes=new Uint8Array(length);
+    if(window.crypto?.getRandomValues){
+      for(let i=0;i<length;i+=65536)crypto.getRandomValues(bytes.subarray(i,Math.min(i+65536,length)));
+    }else for(let i=0;i<length;i++)bytes[i]=Math.random()*256;
+    let s='';for(const b of bytes)s+=alphabet[b%alphabet.length];return s;
+  }
+  function makeLongLink(target){
+    const u=new URL(location.href);
+    u.hash='';
+    u.search='';
+    const params=new URLSearchParams();
+    params.set(PARAM,target);
+    // Aim for a roughly 1,000-character URL; actual length varies with destination length.
+    const base=u.origin+u.pathname+'?'+params.toString()+'&'+PAD+'=';
+    const padLength=Math.max(0,1000-base.length);
+    params.set(PAD,randomToken(padLength));
+    return u.origin+u.pathname+'?'+params.toString();
+  }
+  function showRedirect(target){
+    finalDestination=target;
+    $('generator').classList.add('hidden');
+    $('redirectView').classList.remove('hidden');
+    $('destinationPreview').textContent=target;
+    let remaining=3;
+    $('countdown').textContent=remaining;
+    timer=setInterval(()=>{
+      remaining--;
+      $('countdown').textContent=remaining;
+      if(remaining<=0)go();
+    },1000);
+  }
+  function go(){
+    if(timer)clearInterval(timer);
+    if(finalDestination)location.replace(finalDestination);
+  }
+
+  // A generated URL carries its destination in the query string.
+  const params=new URLSearchParams(location.search);
+  const encodedTarget=params.get(PARAM);
+  if(encodedTarget){
+    const safe=validHttpUrl(encodedTarget);
+    if(safe)showRedirect(safe);
+    else $('destination').value='';
+  }
+
+  $('generate').addEventListener('click',()=>{
+    const safe=validHttpUrl($('destination').value.trim());
+    if(!safe){alert('http:// または https:// から始まる正しいURLを入力してください。');return;}
+    if(typeof qrcode!=='function'){alert('QRコードライブラリを読み込めませんでした。ネット接続を確認してください。');return;}
+    const link=makeLongLink(safe);
+    $('longUrl').value=link;
+    $('result').classList.remove('hidden');
+    $('qr').innerHTML='';
+    try{
+      const qr=qrcode(0,'L');
+      qr.addData(link);
+      qr.make();
+      const n=qr.getModuleCount(),quiet=4,cell=Math.max(3,Math.min(10,Math.floor(800/(n+quiet*2))));
+      const canvas=document.createElement('canvas');
+      canvas.width=canvas.height=(n+quiet*2)*cell;
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle='#000';
+      for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect((c+quiet)*cell,(r+quiet)*cell,cell,cell);
+      $('qr').appendChild(canvas);
+      $('qrInfo').textContent='QR Version '+Math.ceil((n-17)/4)+' ・ '+n+' × '+n+' セル ・ URL '+link.length.toLocaleString('ja-JP')+'文字';
+      $('saveQr').onclick=()=>{
+        const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='sekaiichi-nagai-qr.png';a.click();
+      };
+    }catch(e){
+      $('qrInfo').textContent='QRコードの容量を超えました。転送先URLを短くしてください。';
+      $('qr').textContent='QRコードを生成できませんでした。';
+    }
+    $('result').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  $('copyLink').addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText($('longUrl').value);}
+    catch{$('longUrl').select();document.execCommand('copy');}
+    $('copyLink').textContent='コピーしました';
+    setTimeout(()=>$('copyLink').textContent='URLをコピー',1400);
+  });
+  $('goNow').addEventListener('click',go);
+})();
+</script>
+</body>
+</html>
