@@ -34,17 +34,18 @@ button{font:inherit;cursor:pointer}
 .hidden{display:none!important}
 #redirectView{min-height:60vh;display:flex;align-items:center;justify-content:center;text-align:center}
 .redirect-card{width:min(600px,100%)}
-.redirect-card h2{font-size:24px;margin:0 0 8px}
-.count{font-size:38px;font-weight:850;color:var(--blue);font-variant-numeric:tabular-nums;margin:14px}
-.destination{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.redirect-card h2{font-size:24px;margin:0 0 12px}
+.destination{font-size:12px;color:var(--muted);overflow-wrap:anywhere;text-align:left;background:#f7f9fc;padding:12px;border-radius:10px;margin:14px 0}
+.warning{background:#fff8e8;border:1px solid #f3dfae;border-radius:12px;padding:13px;text-align:left;font-size:13px;line-height:1.7;margin:16px 0}
 .notice{font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px}
+.redirect-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 footer{margin:26px 0 0;text-align:center;color:var(--muted);font-size:12px;letter-spacing:.02em}
 @media(max-width:600px){main{margin-top:28px}.ad-wide{display:flex;justify-content:flex-start;overflow-x:auto}.ad-wide .ad-inner{min-width:728px}.card{border-radius:15px}.primary{padding:14px}}
 </style>
 </head>
 <body>
 <main>
-  <h1>世界一長い。</h1>
+  <h1>世界一長い</h1>
 
   <section id="generator" class="card">
     <label for="destination">転送先URL</label>
@@ -79,9 +80,10 @@ footer{margin:26px 0 0;text-align:center;color:var(--muted);font-size:12px;lette
 
   <section id="redirectView" class="hidden">
     <div class="card redirect-card">
-      <h2>転送しています</h2>
-      <div class="count" id="countdown">3</div>
+      <h2>このサイトへ移動しますか？</h2>
+      <p>転送先を確認してから移動してください。</p>
       <p class="destination" id="destinationPreview"></p>
+      <div class="warning"><strong>安全性に関する注意</strong><br>世界一長いは、転送先サイトの安全性を確認・保証していません。転送先が危険なサイトである可能性もあります。リンクを開くかどうかはご自身で判断してください。当サイトは、転送先の内容や利用によって生じた損害について責任を負いかねます。</div>
       <div class="ad ad-wide"><div class="ad-inner">
         <!-- admax -->
         <script src="https://adm.shinobi.jp/s/ae0012e7a31fb3eafdfa5acd394748ba"></script>
@@ -92,8 +94,11 @@ footer{margin:26px 0 0;text-align:center;color:var(--muted);font-size:12px;lette
         <script src="https://adm.shinobi.jp/s/a08a9955e2182034633b590bc325342d"></script>
         <!-- admax -->
       </div></div>
-      <button id="goNow" class="primary">今すぐ転送</button>
-      <p class="notice">転送先を確認してください。心当たりのないURLは開かないでください。</p>
+      <div class="redirect-actions">
+        <button id="goNow" class="primary">このサイトへ移動する</button>
+        <button id="cancelRedirect" class="secondary">移動しない</button>
+      </div>
+      <p class="notice">不審なURLや、送信元に心当たりのないリンクは開かないでください。</p>
     </div>
   </section>
   <footer>© <span id="copyrightYear">2026</span> nekobox.jp &amp; tunabox ・ <a href="privacy.html">プライバシーポリシー</a> ・ <a href="mailto:support@nekobox.jp">サポート</a></footer>
@@ -107,7 +112,6 @@ footer{margin:26px 0 0;text-align:center;color:var(--muted);font-size:12px;lette
   const PARAM='destination';
   const PAD='x';
   let finalDestination='';
-  let timer=null;
 
   function validHttpUrl(raw){
     try{
@@ -140,18 +144,16 @@ footer{margin:26px 0 0;text-align:center;color:var(--muted);font-size:12px;lette
     $('generator').classList.add('hidden');
     $('redirectView').classList.remove('hidden');
     $('destinationPreview').textContent=target;
-    let remaining=3;
-    $('countdown').textContent=remaining;
-    timer=setInterval(()=>{
-      remaining--;
-      $('countdown').textContent=remaining;
-      if(remaining<=0)go();
-    },1000);
   }
   function go(){
-    if(timer)clearInterval(timer);
-    if(finalDestination)location.replace(finalDestination);
+    if(finalDestination)location.href=finalDestination;
   }
+  $('cancelRedirect').addEventListener('click',()=>{
+    $('redirectView').classList.add('hidden');
+    $('generator').classList.remove('hidden');
+    $('destination').value='';
+    history.replaceState(null,'',location.pathname);
+  });
 
   // A generated URL carries its destination in the query string.
   const params=new URLSearchParams(location.search);
